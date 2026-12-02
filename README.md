@@ -74,6 +74,16 @@ supplier, Excel export.
 Max Stock, supplier, cost, signature lines), Stock valuation, PM schedule, Spare part budget. Company name
 on the reports is set in the dialog (remembered per device). jsPDF 2.5.1 + autoTable 3.8.2 from cdnjs,
 loaded only when a report is made.
+## Team Stocktake
+
+Stocktake → **Team stocktake (assign categories to PICs)**. Admin / manager / engineer picks a PIC for each category (or Anyone, or Skip) and starts it.
+- Each PIC opens it on their own phone (Stocktake tab, or a banner on Inventory for roles without the Stocktake tab, e.g. technicians) and sees their categories first. Other PICs' categories are locked for them; leads can count anything.
+- Every count is saved to the cloud at once (`stocktakes/{id}/counts/{partId}`), so several people count at the same time and nothing is lost if the app closes. Progress by PIC updates live.
+- Leads can change PICs, cancel, or **Finalize**: each counted part is adjusted by its counted difference applied to today's stock (IN / OUT after the count are kept), with a transaction "Stocktake adjustment (… counted by …)" and an Excel report. Finished team stocktakes are listed with their report.
+- The single-person stocktake still works and now keeps its progress on the device until finalized.
+
+Data: root `stocktakes/{id}` and `stocktakes/{id}/counts/{partId}`.
+
 ## Suppliers
 
 Menu → **Suppliers**. One record per supplier: contact person, phone, email, lead time, payment terms, address, notes.
