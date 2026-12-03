@@ -41,6 +41,7 @@ OUT / RETURN / Request OUT have an optional **Machine / Location used** field (s
 **Reports → Part Lifespan** shows, per part + machine, the days between OUTs (average / min / max), estimated use per year,
 last OUT, **Next change** (overdue / within 14 days) and "Failed early". RETURNs cancel the latest
 earlier OUT, same-day OUTs count once, stocktake adjustments are ignored. Export Excel included.
+- **MTTF** (mean time to failure) per part + machine = average calendar days between replacements (also shown in calendar hours), with the number of failure intervals. Sort by MTTF shortest / longest; Excel export has MTTF (days), MTTF (hours) and Failure intervals.
 
 ## PM Schedule
 

@@ -1,4 +1,4 @@
-const CACHE = 'sparetrack-v42';
+const CACHE = 'sparetrack-v43';
 const URLS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
