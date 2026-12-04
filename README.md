@@ -46,7 +46,8 @@ earlier OUT, same-day OUTs count once, stocktake adjustments are ignored. Export
 ## PM Schedule
 
 **PM** in the menu: PM date = last OUT on that machine + 85% (adjustable) of the part's usual life,
-for part + machine pairs with 3+ OUTs and a steady life. Stock check, "Done → record OUT", and
+for part + machine pairs with 3+ OUTs and a steady life (or **Per part (any machine)** for OUTs with no
+machine recorded; an empty schedule explains why). Stock check, "Done → record OUT", and
 **Export for VELOXA** (an .xlsx for VELOXA's Import Excel; re-importing updates the same tasks).
 
 ## Spare Part Budget
