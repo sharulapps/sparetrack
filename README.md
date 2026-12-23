@@ -113,6 +113,26 @@ parts added / edited / deleted, stock IN / OUT / return / stocktake, OUT request
 
 Data: root collection `auditLog/{id}`. Tip: in the live rules allow create for signed-in users and block update/delete on `auditLog` so entries cannot be changed.
 
+## Tools Register
+
+**Tools** in the menu: who took which tool and when it came back. Tools are not stock (no quantity, no value)
+and do not appear in Inventory, reports or valuation.
+- Admin / manager / engineer add tools (form or Excel template → Import Excel), edit and delete them.
+- Anyone signed in taps **Take out** (taken by, expected return, purpose) or **Return** (returned by,
+  condition: Good / Damaged / Needs calibration / Incomplete, note). Take out / return run in a Firestore
+  transaction, so a tool that is out cannot be taken again until it is returned (needs a connection).
+- Filters Available / Out / Overdue; history per tool and for all tools; Export Excel (status + history).
+- **Codes and QR:** a blank code becomes the next `TL-0001`…; **Assign codes** fills in missing codes.
+  Tool QR = `STT:<toolId>` (parts stay `ST:`); **Print QR labels** prints 52 mm labels sorted by code.
+  Scanning a tool QR (Tools → Scan QR or the main Scan QR) opens Take out, or Return when it is out.
+
+Data: root collections `tools/{id}` and `toolLog/{id}`. If the live rules list collections one by one, add:
+```
+match /tools/{id}   { allow read, write: if request.auth != null; }
+match /toolLog/{id} { allow read, create: if request.auth != null; allow update, delete: if false; }
+```
+Test (emulators): `npm run e2e:v1-tools` in sharulapps/sparetrak.
+
 ## Import Transaction History
 
 Reports → Import / Restore → **Import Transaction History (.xlsx)** (admin, manager). Loads past IN / OUT / RETURN records, e.g. from an old logbook.
