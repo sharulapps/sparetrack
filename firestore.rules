@@ -1,0 +1,50 @@
+rules_version = '2';
+// SpareTrack v1 (single company, Firebase project mnsb-sparepart).
+// Paste the whole file in Firebase Console → Firestore Database → Rules → Publish.
+// Do NOT use the multi-tenant rules from sharulapps/sparetrak here.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return /databases/$(db)/documents/users/$(request.auth.uid); }
+    // A user disabled in User Management cannot read or write anything.
+    // Accounts without a users doc are still allowed (the app treats them as technician).
+    function active() {
+      return signedIn() && (!exists(me()) || get(me()).data.get('status', 'active') != 'disabled');
+    }
+    function role() { return exists(me()) ? get(me()).data.get('role', 'technician') : 'technician'; }
+    function manageUsers() { return active() && role() in ['admin', 'manager']; }
+
+    // Staff accounts: everyone reads; only admin / manager add, change role, disable.
+    match /users/{uid} {
+      // Own doc always readable, so a disabled user sees "account disabled" at sign-in
+      allow read: if active() || (signedIn() && uid == request.auth.uid);
+      allow create, update, delete: if manageUsers();
+    }
+
+    // Stock and its records
+    match /parts/{id}        { allow read, write: if active(); }
+    match /transactions/{id} { allow read, write: if active(); }
+    match /approvals/{id}    { allow read, write: if active(); }
+    match /suppliers/{id}    { allow read, write: if active(); }
+
+    // Team stocktake with its counts and claims
+    match /stocktakes/{sid} {
+      allow read, write: if active();
+      match /{sub=**} { allow read, write: if active(); }
+    }
+
+    // Audit trail: added in the user's own name, never changed or deleted
+    match /auditLog/{id} {
+      allow read, create: if active();
+      allow update, delete: if false;
+    }
+
+    // Tools register (not stock). The movement log is never changed or deleted.
+    match /tools/{id} { allow read, write: if active(); }
+    match /toolLog/{id} {
+      allow read, create: if active();
+      allow update, delete: if false;
+    }
+  }
+}
